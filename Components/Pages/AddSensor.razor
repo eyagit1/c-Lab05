@@ -1,0 +1,47 @@
+@*root path**@
+@page "/add-sensor" 
+@rendermode InteractiveServer
+@using DashboardData.Services
+@using DashboardData.Models
+@inject NavigationManager NavigationManager
+@inject ISensorService SensorService
+@*Page Title*@
+<PageTitle>Add Sensor</PageTitle>
+@*Create the form to add a new sensor*@
+<h1>Add Sensor</h1>
+
+<div class="mb-3">
+        <label for="sensorName" class="form-label">Sensor Name</label>
+        <input type="text" class="form-control" @bind="sensorName" placeholder="Enter sensor name">
+</div>
+<div class="mb-3">
+        <label for="sensorValue" class="form-label">Sensor Value</label>
+        <input type="number" class="form-control" @bind="sensorValue" placeholder="Enter sensor value">
+</div>
+<button class="btn btn-primary" @onclick="AddNewSensor">Add Sensor</button>
+
+
+@code {
+   
+
+    
+    private SensorData newSensor ;
+    private string sensorName = "";
+    private double sensorValue ;
+    //this method will be called when we click at the button
+    private Task AddNewSensor()
+   
+    {
+        
+        //we create a new sensor object using the values from the form
+        newSensor = new SensorData { Name = sensorName, Value = sensorValue };
+        //we add the new sensor to the service
+        SensorService.AddSensor(newSensor);
+        //we navigate to the dashboard page
+        NavigationManager.NavigateTo("/dashboard");
+        //we return a completed task sincye this method is async
+        return Task.CompletedTask;
+
+    }
+
+}

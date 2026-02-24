@@ -1,0 +1,89 @@
+@page "/dashboard"
+@rendermode InteractiveServer
+@using DashboardData.Services // Import namespace
+@inject ISensorService SensorService // "Inject the service!"
+
+<PageTitle>My Data Dashboard</PageTitle>
+
+<h1>Dashboard</h1>
+
+<div class="alert alert-info">
+    Welcome to the control interface.
+    Today is: <strong>@DateTime.Now.ToString("dd MMMM yyyy")</strong>
+</div>
+<button class="btn btn-primary" @onclick="RefreshSystem">
+    <span class="bi bi-arrow-repeat"></span> Refresh Status
+</button>
+
+<div class="mt-3 card card-body">
+    Logs: @LastLog
+</div>
+
+<p>
+    System Status:
+
+    @if (IsSystemOK)
+    {
+        <span class="badge bg-success">Operational</span>
+    }
+    else
+    {
+        <span class="badge bg-danger">Critical Error</span>
+    }
+</p>
+
+@using DashboardData.Models
+@if (_isLoading)
+{
+    <p><em>Loading data...</em></p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var sensor in _sensors)
+            {
+                <tr>
+                    <td>@sensor.Name</td>
+                    <td>@sensor.Value</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    // C# Zone: Here we declare the page state
+    private bool IsSystemOK = true;
+    private int RequestCount = 0;
+    private string LastLog = "Nothing to report";
+
+
+    private void RefreshSystem()
+    {
+        RequestCount++;
+        var rnd = new Random();
+        IsSystemOK = rnd.Next(0, 10) > 2;
+
+        if (IsSystemOK)
+            LastLog = $"Check {RequestCount} : All good.";
+        else
+            LastLog = $"Check {RequestCount} : ANOMALY DETECTED!";
+
+    }
+
+    private List<SensorData> _sensors = new();
+    private bool _isLoading = true;
+    protected override async Task OnInitializedAsync()
+    {
+        _sensors = await SensorService.GetSensorsAsync();
+        _isLoading = false;
+
+    }
+}

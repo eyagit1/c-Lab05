@@ -1,0 +1,45 @@
+@page "/logs"
+@rendermode InteractiveServer
+
+<h3>System Journal</h3>
+
+<!-- Display all the logs errors in red and the rest in green-->
+<ul>
+    @foreach (var log in systemLogs)
+    {
+        <li class="@(log.Contains("Error") ? "text-danger" : "text-success")">
+            @log
+        </li>
+    }
+</ul>
+
+@code {
+    //List of system logs
+    private List<string> systemLogs = new()
+    {
+        "10:00 - System startup",
+        "10:05 - Error: Database connection failed",
+        "10:06 - Reconnection successful",
+        "10:15 - Error: External API timeout",
+        "10:20 - Automatic backup completed"
+    };
+
+    // Count how many errors we have in the logs
+    private int CountErrors()
+    {
+        var errorCount = 0;
+        foreach (var log in systemLogs)
+        {
+            if (log.Contains("Error"))
+            {
+                errorCount++;
+            }
+        }
+        return errorCount;
+    }
+
+}
+<!-- Bonus: Add a counter showing "X errors out of Y logs" -->
+<div class="alert alert-secondary">
+    Errors: <strong>@CountErrors()</strong> out of <strong>@systemLogs.Count</strong> logs
+</div>

@@ -1,0 +1,30 @@
+@page "/converter"
+@rendermode InteractiveServer
+
+<h3>Temperature Converter</h3>
+
+<div class="mb-3">
+    <label>Temperature in Fahrenheit :</label>
+    <input type="number" class="form-control" @bind="TemperatureF" />
+</div>
+
+<div class="alert alert-success">
+    Result in Celsius: <strong>@( Math.Round((TemperatureF - 32) * 5 / 9, 2) )</strong> C
+</div>
+
+<!--Bonus question-->
+<div class="mb-3">
+    <label>Temperature in Celsius:</label>
+    <input type="number" class="form-control" @bind="TemperatureC" />
+</div>
+
+<div class="alert alert-info">
+    Result in Fahrenheit:<strong>@(Math.Round((TemperatureC * 9 / 5) + 32, 2))</strong> °F
+</div>
+
+
+@code {
+private double TemperatureF = 100;
+private double TemperatureC = 0;
+
+}
