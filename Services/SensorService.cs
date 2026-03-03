@@ -1,33 +1,67 @@
-using DashboardData.Models; // Import namespace where SensorData is located
+using DashboardData.Models;
+using DashboardData.Data; // To access AppDbContext
+using Microsoft.EntityFrameworkCore; // Essential for EF Core Async methods
+
 namespace DashboardData.Services;
 
 public class SensorService : ISensorService
+{
+    private readonly AppDbContext _context;
 
-{
+    // Dependency Injection does the work here:
+    // When Blazor creates the SensorService, it automatically passes the DbContext to it.
+    public SensorService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    // ... continuation in the next point
+
     // Our "database" in memory for now
-    private List<SensorData> _sensors = new()
-{
-new SensorData { Name = "Temp_LivingRoom", Value = 22.5 },
-new SensorData { Name = "Hum_Kitchen", Value = 45.0 },
-new SensorData { Name = "CO2_Office", Value = 800 },
-new SensorData { Name = "Temp_Office", Value = 24.0 },
-new SensorData { Name = "Temp_Outdoor", Value = 12.0 }
-};
-    // Method to retrieve data
+
     public async Task<List<SensorData>> GetSensorsAsync()
     {
-        await Task.Delay(2000); // Simulate async data retrieval
-        return _sensors;
+        // EF Core translates Include into a SQL JOIN to the Location table
+        return await _context.Sensors
+            .Include(s => s.Location)
+            .ToListAsync();
     }
     // Method to add data (simulated)
     public void AddSensor(SensorData sensor)
     {
-        _sensors.Add(sensor);
+        _context.Sensors.Add(sensor);
     }
 
     public async Task AddSensorAsync(SensorData sensor)
     {
-        await Task.Delay(500); // Simulate async add
-        _sensors.Add(sensor);
+        // 1. Prepare the addition in memory
+        _context.Sensors.Add(sensor);
+
+        // 2. Validate the transaction (Generates the SQL INSERT INTO)
+        await _context.SaveChangesAsync();
+    }
+    public async Task<List<SensorData>> GetCriticalSensorsAsync(double threshold)
+    {
+        return await _context.Sensors
+            .Include(s => s.Location)
+            .Where(s => s.Value > threshold) // Translated to: WHERE Value > @threshold
+            .OrderByDescending(s => s.Value) // Translated to: ORDER BY Value DESC
+            .ToListAsync();                  // Triggers SQL execution
+    }
+    public async Task<int> GetTotalCountAsync()
+    {
+        return await _context.Sensors.CountAsync();
+    }
+
+    public async Task<double> GetAverageValueAsync()
+    {
+        if (!await _context.Sensors.AnyAsync())
+            return 0; // Avoid division by zero
+        return await _context.Sensors.AverageAsync(s => s.Value);
+    }
+
+    public async Task<double> GetMaxValueAsync()
+    {
+        return await _context.Sensors.MaxAsync(s => s.Value);
     }
 }

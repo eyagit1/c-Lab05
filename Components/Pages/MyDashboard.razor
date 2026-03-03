@@ -1,56 +1,60 @@
 @page "/dashboard"
 @rendermode InteractiveServer
-@using DashboardData.Services // Import namespace
-@inject ISensorService SensorService // "Inject the service!"
-
-<PageTitle>My Data Dashboard</PageTitle>
-
-<h1>Dashboard</h1>
-
-<div class="alert alert-info">
-    Welcome to the control interface.
-    Today is: <strong>@DateTime.Now.ToString("dd MMMM yyyy")</strong>
-</div>
-<button class="btn btn-primary" @onclick="RefreshSystem">
-    <span class="bi bi-arrow-repeat"></span> Refresh Status
-</button>
-
-<div class="mt-3 card card-body">
-    Logs: @LastLog
-</div>
-
-<p>
-    System Status:
-
-    @if (IsSystemOK)
-    {
-        <span class="badge bg-success">Operational</span>
-    }
-    else
-    {
-        <span class="badge bg-danger">Critical Error</span>
-    }
-</p>
-
 @using DashboardData.Models
-@if (_isLoading)
+@using DashboardData.Services
+@inject ISensorService SensorService
+
+<button class="btn btn-secondary mb-3" @onclick="LoadAll">All Sensors</button>
+<button class="btn btn-danger mb-3" @onclick="LoadCritical">Alerts (> 30.0)</button>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Sensors</h5>
+                <h2>@TotalSensors</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Global Average</h5>
+                <h2>@Average.ToString("F1") °C</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h5 class="card-title">Max Value</h5>
+                <h2>@MaxValue.ToString("F1") °C</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Sensors == null)
 {
-    <p><em>Loading data...</em></p>
+    <p>Loading...</p>
 }
 else
 {
     <table class="table table-striped">
         <thead>
             <tr>
-                <th>Name</th>
-                <th>Value</th>
+                <th>Sensor</th>
+                <th>Location</th>
+                <th>Current Value</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var sensor in _sensors)
+            @foreach (var sensor in Sensors)
             {
                 <tr>
                     <td>@sensor.Name</td>
+                    <!-- Thanks to Include(), Location is not null! -->
+                    <td>@(sensor.Location?.Name ?? "Undefined")</td>
                     <td>@sensor.Value</td>
                 </tr>
             }
@@ -59,31 +63,41 @@ else
 }
 
 @code {
-    // C# Zone: Here we declare the page state
-    private bool IsSystemOK = true;
-    private int RequestCount = 0;
-    private string LastLog = "Nothing to report";
+    private List<SensorData>? Sensors;
+    private int TotalSensors;
+    private double Average;
+    private double MaxValue;
 
-
-    private void RefreshSystem()
-    {
-        RequestCount++;
-        var rnd = new Random();
-        IsSystemOK = rnd.Next(0, 10) > 2;
-
-        if (IsSystemOK)
-            LastLog = $"Check {RequestCount} : All good.";
-        else
-            LastLog = $"Check {RequestCount} : ANOMALY DETECTED!";
-
-    }
-
-    private List<SensorData> _sensors = new();
-    private bool _isLoading = true;
     protected override async Task OnInitializedAsync()
     {
-        _sensors = await SensorService.GetSensorsAsync();
-        _isLoading = false;
+        await LoadAll();
+        await LoadTotalSensors();
+        await LoadAverageValue();
+        await LoadMaxValue();
+    }
 
+    private async Task LoadAll()
+    {
+        Sensors = await SensorService.GetSensorsAsync();
+    }
+
+    private async Task LoadCritical()
+    {
+        Sensors = await SensorService.GetCriticalSensorsAsync(30.0);
+    }
+
+    private async Task LoadTotalSensors()
+    {
+        TotalSensors = await SensorService.GetTotalCountAsync();
+    }
+
+    private async Task LoadAverageValue()
+    {
+        Average = await SensorService.GetAverageValueAsync();
+    }
+
+    private async Task LoadMaxValue()
+    {
+        MaxValue = await SensorService.GetMaxValueAsync();
     }
 }
