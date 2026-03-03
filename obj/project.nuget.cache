@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "4SG4nac7fYE=",
+  "dgSpecHash": "kothplTla+0=",
   "success": true,
-  "projectFilePath": "C:\\Users\\MSI\\Desktop\\DashboardData\\DashboardData.csproj",
+  "projectFilePath": "C:\\Users\\MSI\\Downloads\\DashboardData-lab06\\DashboardData.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\MSI\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\MSI\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.2\\microsoft.aspnetcore.app.internal.assets.10.0.2.nupkg.sha512",

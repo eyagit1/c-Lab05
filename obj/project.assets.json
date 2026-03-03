@@ -2439,11 +2439,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\MSI\\Desktop\\DashboardData\\DashboardData.csproj",
+      "projectUniqueName": "C:\\Users\\MSI\\Downloads\\DashboardData-lab06\\DashboardData.csproj",
       "projectName": "DashboardData",
-      "projectPath": "C:\\Users\\MSI\\Desktop\\DashboardData\\DashboardData.csproj",
+      "projectPath": "C:\\Users\\MSI\\Downloads\\DashboardData-lab06\\DashboardData.csproj",
       "packagesPath": "C:\\Users\\MSI\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\MSI\\Desktop\\DashboardData\\obj\\",
+      "outputPath": "C:\\Users\\MSI\\Downloads\\DashboardData-lab06\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
