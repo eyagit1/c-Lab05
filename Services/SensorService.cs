@@ -6,19 +6,13 @@ namespace DashboardData.Services;
 
 public class SensorService : ISensorService
 {
+
     private readonly AppDbContext _context;
 
-    // Dependency Injection does the work here:
-    // When Blazor creates the SensorService, it automatically passes the DbContext to it.
     public SensorService(AppDbContext context)
     {
         _context = context;
     }
-
-    // ... continuation in the next point
-
-    // Our "database" in memory for now
-
     public async Task<List<SensorData>> GetSensorsAsync()
     {
         // EF Core translates Include into a SQL JOIN to the Location table
@@ -26,20 +20,7 @@ public class SensorService : ISensorService
             .Include(s => s.Location)
             .ToListAsync();
     }
-    // Method to add data (simulated)
-    public void AddSensor(SensorData sensor)
-    {
-        _context.Sensors.Add(sensor);
-    }
 
-    public async Task AddSensorAsync(SensorData sensor)
-    {
-        // 1. Prepare the addition in memory
-        _context.Sensors.Add(sensor);
-
-        // 2. Validate the transaction (Generates the SQL INSERT INTO)
-        await _context.SaveChangesAsync();
-    }
     public async Task<List<SensorData>> GetCriticalSensorsAsync(double threshold)
     {
         return await _context.Sensors
@@ -48,6 +29,7 @@ public class SensorService : ISensorService
             .OrderByDescending(s => s.Value) // Translated to: ORDER BY Value DESC
             .ToListAsync();                  // Triggers SQL execution
     }
+
     public async Task<int> GetTotalCountAsync()
     {
         return await _context.Sensors.CountAsync();
@@ -55,13 +37,67 @@ public class SensorService : ISensorService
 
     public async Task<double> GetAverageValueAsync()
     {
-        if (!await _context.Sensors.AnyAsync())
-            return 0; // Avoid division by zero
         return await _context.Sensors.AverageAsync(s => s.Value);
     }
 
     public async Task<double> GetMaxValueAsync()
     {
         return await _context.Sensors.MaxAsync(s => s.Value);
+    }
+
+    public async Task<List<Location>> GetLocationsAsync()
+    {
+        return await _context.Locations.ToListAsync();
+    }
+
+    public async Task<SensorData> GetSensorByIdAsync(int id)
+    {
+        // FindAsync cherche directement par la Clé Primaire (Id)
+        return await _context.Sensors.FindAsync(id);
+    }
+
+    public async Task AddSensorAsync(SensorData sensor)
+    {
+        sensor.LastUpdate = DateTime.Now;
+
+        // Historisation de la valeur initiale (TP5)
+        sensor.Values.Add(new SensorValueHistory
+        {
+            MeasuredValue = sensor.Value,
+            Date = DateTime.Now
+        });
+
+        _context.Sensors.Add(sensor);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task UpdateSensorAsync(SensorData sensor)
+    {
+        sensor.LastUpdate = DateTime.Now; // Mise à jour de la date
+
+        // Ajout à l'historique lors d'une modification (TP5)
+        sensor.Values.Add(new SensorValueHistory
+        {
+            MeasuredValue = sensor.Value,
+            Date = DateTime.Now
+        });
+
+        _context.Sensors.Update(sensor);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteSensorAsync(int id)
+    {
+        var sensor = await _context.Sensors.FindAsync(id);
+        if (sensor != null)
+        {
+            _context.Sensors.Remove(sensor);
+            await _context.SaveChangesAsync();
+        }
+    }
+
+    public void AddSensor(SensorData sensor)
+    {
+        throw new NotImplementedException();
     }
 }

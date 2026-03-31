@@ -10,10 +10,10 @@ namespace DashboardData.Models
         public int Id { get; set; }
 
         [Required]
-        public double Value { get; set; }
+        public double MeasuredValue { get; set; }
 
         [Required]
-        public DateTime Timestamp { get; set; }
+        public DateTime Date { get; set; }
 
         [ForeignKey("SensorData")]
         public int SensorDataId { get; set; }

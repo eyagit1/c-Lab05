@@ -40,6 +40,7 @@
 }
 else
 {
+    <a href="/edit-sensor" class="btn btn-success mb-3">+ New Sensor</a>
     <table class="table table-striped">
         <thead>
             <tr>
@@ -56,6 +57,11 @@ else
                     <!-- Thanks to Include(), Location is not null! -->
                     <td>@(sensor.Location?.Name ?? "Undefined")</td>
                     <td>@sensor.Value</td>
+                    <td>
+                        <a href="/edit-sensor/@sensor.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <button class="btn btn-sm btn-outline-danger ms-2"
+                                @onclick="() => DeleteSensor(sensor.Id)">Delete</button>
+                    </td>
                 </tr>
             }
         </tbody>
@@ -99,5 +105,10 @@ else
     private async Task LoadMaxValue()
     {
         MaxValue = await SensorService.GetMaxValueAsync();
+    }
+    private async Task DeleteSensor(int id)
+    {
+        await SensorService.DeleteSensorAsync(id);
+        await LoadAll();
     }
 }

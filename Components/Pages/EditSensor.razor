@@ -1,0 +1,101 @@
+@page "/edit-sensor"
+@page "/edit-sensor/{Id:int}"
+@rendermode InteractiveServer
+
+@using DashboardData.Models
+@using DashboardData.Services
+
+@inject ISensorService SensorService
+@inject NavigationManager NavigationManager
+
+<h3>@(Id.HasValue ? "Modifier le Capteur" : "Ajouter un Nouveau Capteur")</h3>
+
+@if (currentSensor == null)
+{
+    <p><em>Chargement du formulaire...</em></p>
+}
+else
+{
+    <EditForm Model="currentSensor" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="mb-3">
+            <label class="form-label">Nom du capteur :</label>
+            <InputText @bind-Value="currentSensor.Name" class="form-control" />
+            <ValidationMessage For="@(() => currentSensor.Name)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Localisation :</label>
+            <InputSelect @bind-Value="currentSensor.LocationId" class="form-select">
+                <option value="0">-- Sélectionnez un lieu --</option>
+                @foreach (var loc in Locations)
+                {
+                    <option value="@loc.Id">@loc.Name (@loc.Building)</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="@(() => currentSensor.LocationId)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Valeur en cours :</label>
+            <InputNumber @bind-Value="currentSensor.Value" class="form-control" />
+            <ValidationMessage For="@(() => currentSensor.Value)" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <button type="button" class="btn btn-secondary" @onclick="GoBack">Annuler</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private SensorData? currentSensor;
+    private List<Location> Locations = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 1. Loading locations to fill the dropdown list
+        Locations = await SensorService.GetLocationsAsync();
+
+        // 2. Initializing the current sensor
+        if (Id.HasValue)
+        {
+            // Edit Mode: Fetch data from the database
+            currentSensor = await SensorService.GetSensorByIdAsync(Id.Value);
+        }
+        
+        // Creation Mode (or if the provided ID is not found): instantiate an empty object
+        if (currentSensor == null)
+        {
+            currentSensor = new SensorData();
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        // This method is called ONLY if the form is valid
+        if (Id.HasValue)
+        {
+            // Update (UPDATE)
+            await SensorService.UpdateSensorAsync(currentSensor);
+        }
+        else
+        {
+            // Add (INSERT)
+            // (Assuming AddSensorAsync is implemented in ISensorService)
+            await SensorService.AddSensorAsync(currentSensor);
+        }
+        
+        // Redirect to Dashboard after success
+        NavigationManager.NavigateTo("/dashboard");
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/dashboard");
+    }
+}

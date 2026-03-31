@@ -73,14 +73,14 @@ namespace DashboardData.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("SensorDataId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("Timestamp")
+                    b.Property<DateTime>("Date")
                         .HasColumnType("TEXT");
 
-                    b.Property<double>("Value")
+                    b.Property<double>("MeasuredValue")
                         .HasColumnType("REAL");
+
+                    b.Property<int>("SensorDataId")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
@@ -134,7 +134,7 @@ namespace DashboardData.Migrations
             modelBuilder.Entity("DashboardData.Models.SensorValueHistory", b =>
                 {
                     b.HasOne("DashboardData.Models.SensorData", "SensorData")
-                        .WithMany("ValueHistory")
+                        .WithMany("Values")
                         .HasForeignKey("SensorDataId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -164,7 +164,7 @@ namespace DashboardData.Migrations
 
             modelBuilder.Entity("DashboardData.Models.SensorData", b =>
                 {
-                    b.Navigation("ValueHistory");
+                    b.Navigation("Values");
                 });
 #pragma warning restore 612, 618
         }
