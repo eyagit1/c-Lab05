@@ -100,4 +100,9 @@ public class SensorService : ISensorService
     {
         throw new NotImplementedException();
     }
+
+    public async Task ReloadSensorAsync(SensorData sensor)
+    {
+        await _context.Entry(sensor).ReloadAsync();
+    }   
 }

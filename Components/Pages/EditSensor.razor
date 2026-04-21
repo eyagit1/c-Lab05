@@ -45,7 +45,7 @@ else
         </div>
 
         <button type="submit" class="btn btn-primary">Enregistrer</button>
-        <button type="button" class="btn btn-secondary" @onclick="GoBack">Annuler</button>
+        <button type="button" class="btn btn-secondary" @onclick="Cancel">Annuler</button>
     </EditForm>
 }
 
@@ -98,4 +98,11 @@ else
     {
         NavigationManager.NavigateTo("/dashboard");
     }
+
+    private async Task Cancel()
+    { 
+        await SensorService.ReloadSensorAsync(currentSensor);
+        NavigationManager.NavigateTo("/dashboard");
+        }
+       
 }

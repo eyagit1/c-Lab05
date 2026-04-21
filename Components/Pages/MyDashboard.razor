@@ -2,37 +2,35 @@
 @rendermode InteractiveServer
 @using DashboardData.Models
 @using DashboardData.Services
+@using DashboardData.Components.UI
 @inject ISensorService SensorService
+
+
 
 <button class="btn btn-secondary mb-3" @onclick="LoadAll">All Sensors</button>
 <button class="btn btn-danger mb-3" @onclick="LoadCritical">Alerts (> 30.0)</button>
 
+<!-- In MyDashboard.razor -->
 <div class="row mb-4">
-    <div class="col-md-4">
-        <div class="card text-white bg-primary">
-            <div class="card-body">
-                <h5 class="card-title">Total Sensors</h5>
-                <h2>@TotalSensors</h2>
-            </div>
-        </div>
+    <div class="col-md-4 mb-3">
+        <!-- Parameters are passed like simple HTML attributes -->
+        <KpiCard Title="Total Sensors" Value="@TotalSensors.ToString()" BackgroundColorClass="bg-primary"
+                 IconClass="bi-box-seam" />
     </div>
-    <div class="col-md-4">
-        <div class="card text-white bg-success">
-            <div class="card-body">
-                <h5 class="card-title">Global Average</h5>
-                <h2>@Average.ToString("F1") °C</h2>
-            </div>
-        </div>
+    <div class="col-md-4 mb-3">
+        <KpiCard Title="Global Average" Value="@($"{Average:F1} °C")" BackgroundColorClass="bg-success"
+                 IconClass="bi-bullseye" />
     </div>
-    <div class="col-md-4">
-        <div class="card text-white bg-danger">
-            <div class="card-body">
-                <h5 class="card-title">Max Value</h5>
-                <h2>@MaxValue.ToString("F1") °C</h2>
-            </div>
-        </div>
+    <div class="col-md-4 mb-3">
+        <KpiCard Title="Max Alert" Value="@($"{MaxValue:F1} °C")" BackgroundColorClass="bg-danger"
+                 IconClass="bi-exclamation-triangle-fill" />
     </div>
 </div>
+
+
+<button class="btn btn-outline-secondary mb-3" @onclick="() => ShowAsCards = !ShowAsCards">
+    <i class="bi bi-arrow-left-right"></i> Toggle View
+</button>
 
 @if (Sensors == null)
 {
@@ -41,38 +39,33 @@
 else
 {
     <a href="/edit-sensor" class="btn btn-success mb-3">+ New Sensor</a>
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Sensor</th>
-                <th>Location</th>
-                <th>Current Value</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var sensor in Sensors)
+    <button class="btn btn-secondary mb-3" @onclick="LoadAll">All Sensors</button>
+    <button class="btn btn-danger mb-3" @onclick="LoadCritical">Alerts (> 30.0)</button>
+
+    @if (ShowAsCards)
+    {
+        <div class="row">
+            @foreach (var s in Sensors)
             {
-                <tr>
-                    <td>@sensor.Name</td>
-                    <!-- Thanks to Include(), Location is not null! -->
-                    <td>@(sensor.Location?.Name ?? "Undefined")</td>
-                    <td>@sensor.Value</td>
-                    <td>
-                        <a href="/edit-sensor/@sensor.Id" class="btn btn-sm btn-outline-primary">Edit</a>
-                        <button class="btn btn-sm btn-outline-danger ms-2"
-                                @onclick="() => DeleteSensor(sensor.Id)">Delete</button>
-                    </td>
-                </tr>
+                <div class="col-md-3 mb-3">
+                    <SensorCard Sensor="s" />
+                </div>
             }
-        </tbody>
-    </table>
+        </div>
+    }
+    else
+    {
+        <SensorTable Sensors="Sensors" OnDeleteClicked="DeleteSensor" />
+    }
 }
 
 @code {
+
     private List<SensorData>? Sensors;
     private int TotalSensors;
     private double Average;
     private double MaxValue;
+    private bool ShowAsCards = false;
 
     protected override async Task OnInitializedAsync()
     {
