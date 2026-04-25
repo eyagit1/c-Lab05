@@ -119,4 +119,18 @@ public class SensorService : ISensorService
             })
             .ToListAsync();
     }
+
+    public async Task<List<LocationCountStat>> GetSensorCountByLocationAsync()
+    {
+        // Count sensors per location
+        return await _context.Sensors
+            .Include(s => s.Location)
+            .GroupBy(s => s.Location.Name)
+            .Select(g => new LocationCountStat
+            {
+                LocationName = g.Key ?? "Unknown",
+                Count = g.Count()
+            })
+            .ToListAsync();
+    }
 }
