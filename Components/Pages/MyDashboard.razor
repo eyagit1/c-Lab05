@@ -49,27 +49,41 @@
     </div>
     <!-- The placeholder for the right column (Activity 5) -->
     <div class="col-md-4">
-    <div class="card shadow-sm h-100">
-        <div class="card-header bg-white">
-            <h5 class="mb-0"><i class="bi bi-speedometer2 text-danger"></i> Max Detected Value</h5>
-        </div>
-        <div class="card-body text-center d-flex flex-column justify-content-center">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-speedometer2 text-danger"></i> Max Detected Value</h5>
+            </div>
+            <div class="card-body text-center d-flex flex-column justify-content-center">
             
-            <RadzenRadialGauge Style="width: 100%; height: 250px;">
-                <RadzenRadialGaugeScale StartAngle="0" EndAngle="100" Step="20">
-                    <RadzenRadialGaugeScalePointer Value="@MaxValue" Length="0.6" ShowValue="true" />
-                    <!-- Green zone -->
-                    <RadzenRadialGaugeScaleRange From="0" To="40" Fill="green" />
-                    <!-- Orange zone -->
-                    <RadzenRadialGaugeScaleRange From="40" To="70" Fill="orange" />
-                    <!-- Red zone -->
-                    <RadzenRadialGaugeScaleRange From="70" To="100" Fill="red" />
-                </RadzenRadialGaugeScale>
-            </RadzenRadialGauge>
+                <RadzenRadialGauge Style="width: 100%; height: 250px;">
+                    <RadzenRadialGaugeScale StartAngle="0" EndAngle="100" Step="20">
+                        <RadzenRadialGaugeScalePointer Value="@MaxValue" Length="0.6" ShowValue="true" />
+                        <!-- Green zone -->
+                        <RadzenRadialGaugeScaleRange From="0" To="40" Fill="green" />
+                        <!-- Orange zone -->
+                        <RadzenRadialGaugeScaleRange From="40" To="70" Fill="orange" />
+                        <!-- Red zone -->
+                        <RadzenRadialGaugeScaleRange From="70" To="100" Fill="red" />
+                    </RadzenRadialGaugeScale>
+                </RadzenRadialGauge>
 
+            </div>
         </div>
     </div>
 </div>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            @*
+              @bind="SearchText" : Lie la valeur.
+              @bind:event="oninput" : Met à jour la variable à chaque touche tapée !
+            *@
+            <input type="text" @bind="SearchText" @bind:event="oninput" class="form-control"
+                   placeholder="Rechercher par nom de capteur..." />
+        </div>
+    </div>
 </div>
 @if (Sensors == null)
 {
@@ -100,32 +114,30 @@ else
 }
 
 @code {
-
-    private string? SelectedLocationFilter = null;
-
-    // This method will be called by Radzen
-    private void OnChartClick(SeriesClickEventArgs args)
+    private string SearchText
     {
-        // args.Category contains the clicked location name (e.g., "Lab")
-        string clickedLocation = args.Category.ToString();
-
-        // Toggle: if we click on the same one again, we clear the filter
-        if (SelectedLocationFilter == clickedLocation)
-            SelectedLocationFilter = null;
-        else
-            SelectedLocationFilter = clickedLocation;
+        get => _searchText;
+        set
+        {
+            _searchText = value;
+            _ = ExecuteSearch(); // On relance la recherche SQL
+        }
     }
 
-    // We create a computed property that filters the list for the table
-    private List<SensorData> FilteredSensors => SelectedLocationFilter == null
-         ? Sensors
-         : Sensors.Where(s => s.Location?.Name == SelectedLocationFilter).ToList();
 
+    
+
+  
+
+    // We create a computed property that filters the list for the table
+    private List<SensorData> FilteredSensors = new();
     private List<SensorData>? Sensors;
+    private string _searchText = "";
     private int TotalSensors;
     private double Average;
     private double MaxValue;
     private bool ShowAsCards = false;
+    private string? SelectedLocationFilter = null;
     private List<LocationStat> LocationStats = new();
 
 
@@ -136,17 +148,26 @@ else
         await LoadTotalSensors();
         await LoadAverageValue();
         await LoadMaxValue();
+         await ExecuteSearch();
         LocationStats = await SensorService.GetAverageValueByLocationAsync();
     }
 
+private async Task OnChartClick(SeriesClickEventArgs args)
+{
+    string clickedLocation = args.Category.ToString();
+    SelectedLocationFilter = SelectedLocationFilter == clickedLocation ? null : clickedLocation;
+    await ExecuteSearch(); // On relance la recherche SQL
+}
     private async Task LoadAll()
     {
         Sensors = await SensorService.GetSensorsAsync();
+        await ExecuteSearch();
     }
 
     private async Task LoadCritical()
     {
         Sensors = await SensorService.GetCriticalSensorsAsync(30.0);
+        await ExecuteSearch();
     }
 
     private async Task LoadTotalSensors()
@@ -167,5 +188,10 @@ else
     {
         await SensorService.DeleteSensorAsync(id);
         await LoadAll();
+    }
+
+    private async Task ExecuteSearch()
+    {
+         FilteredSensors = await SensorService.SearchSensorsAsync(SelectedLocationFilter, SearchText);
     }
 }
