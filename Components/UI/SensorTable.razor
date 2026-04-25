@@ -7,7 +7,11 @@
         <tr>
             <th>Name</th>
             <th>Location</th>
-            <th>Value</th>
+            <th>
+                <button class="btn btn-link p-0 text-white" @onclick="TriggerSort">
+                    Value
+                </button>
+            </th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -49,10 +53,18 @@
     [Parameter]
     public EventCallback<int> OnDeleteClicked { get; set; }
 
+    [Parameter]
+    public EventCallback OnSortRequested { get; set; }
+
     // Method called by the button click
     private async Task TriggerDelete(int id)
     {
         // Notify the Parent and pass the sensor ID to delete
         await OnDeleteClicked.InvokeAsync(id);
+    }
+
+    private async Task TriggerSort()
+    {
+        await OnSortRequested.InvokeAsync();
     }
 }

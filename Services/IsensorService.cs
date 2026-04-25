@@ -20,5 +20,5 @@ public interface ISensorService
     Task UpdateSensorAsync(SensorData sensor);
     Task DeleteSensorAsync(int id);
     Task<List<LocationStat>> GetAverageValueByLocationAsync();
-    Task<List<SensorData>> SearchSensorsAsync(string? locationName, string? searchText);
+    Task<List<SensorData>> SearchSensorsAsync(string? locationName, string? searchText, bool showCriticalOnly);
 }

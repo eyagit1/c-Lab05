@@ -119,24 +119,30 @@ public class SensorService : ISensorService
             })
             .ToListAsync();
     }
-    public async Task<List<SensorData>> SearchSensorsAsync(string? locationName, string? searchText)
-{
-    // AsQueryable() prépare une requête sans l'exécuter
-    IQueryable<SensorData> query = _context.Sensors.Include(s => s.Location).AsQueryable();
-
-    // Si un lieu est fourni, on ajoute un WHERE au SQL
-    if (!string.IsNullOrEmpty(locationName))
+    public async Task<List<SensorData>> SearchSensorsAsync(string? locationName, string? searchText, bool showCriticalOnly)
     {
-        query = query.Where(s => s.Location.Name == locationName);
-    }
+        // AsQueryable() prépare une requête sans l'exécuter
+        IQueryable<SensorData> query = _context.Sensors.Include(s => s.Location).AsQueryable();
 
-    // Si un texte est fourni, on ajoute un autre WHERE (LIKE) au SQL
-    if (!string.IsNullOrEmpty(searchText))
-    {
-        query = query.Where(s => s.Name.Contains(searchText));
-    }
+        // Si un lieu est fourni, on ajoute un WHERE au SQL
+        if (!string.IsNullOrEmpty(locationName))
+        {
+            query = query.Where(s => s.Location.Name == locationName);
+        }
 
-    // L'exécution SQL (SELECT ...) se fait uniquement ici, avec ToListAsync() !
-    return await query.ToListAsync();
-}
+        // Si un texte est fourni, on ajoute un autre WHERE (LIKE) au SQL
+        if (!string.IsNullOrEmpty(searchText))
+        {
+            query = query.Where(s => s.Name.Contains(searchText));
+        }
+
+        // Apply critical-only filter dynamically
+        if (showCriticalOnly)
+        {
+            query = query.Where(s => s.Value > 30.0);
+        }
+
+        // L'exécution SQL (SELECT ...) se fait uniquement ici, avec ToListAsync() !
+        return await query.ToListAsync();
+    }
 }

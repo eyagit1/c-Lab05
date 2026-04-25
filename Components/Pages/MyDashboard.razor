@@ -84,6 +84,10 @@
                    placeholder="Rechercher par nom de capteur..." />
         </div>
     </div>
+    <div class="col-md-6 d-flex align-items-center">
+        <InputCheckbox @bind-Value="ShowCriticalOnly" class="form-check-input me-2" />
+        <label class="form-check-label">Afficher alertes (&gt; 30.0)</label>
+    </div>
 </div>
 @if (Sensors == null)
 {
@@ -109,7 +113,7 @@ else
     else
     {
         <!-- We pass 'FilteredSensors' instead of 'Sensors' -->
-        <SensorTable Sensors="FilteredSensors" OnDeleteClicked="DeleteSensor" />
+        <SensorTable Sensors="FilteredSensors" OnDeleteClicked="DeleteSensor" OnSortRequested="HandleSortRequested" />
     }
 }
 
@@ -137,8 +141,19 @@ else
     private double Average;
     private double MaxValue;
     private bool ShowAsCards = false;
+    private bool ShowCriticalOnly
+    {
+        get => _showCriticalOnly;
+        set
+        {
+            _showCriticalOnly = value;
+            _ = ExecuteSearch();
+        }
+    }
+    private bool _showCriticalOnly = false;
     private string? SelectedLocationFilter = null;
     private List<LocationStat> LocationStats = new();
+    private bool SortDescending = false;
 
 
 
@@ -148,16 +163,16 @@ else
         await LoadTotalSensors();
         await LoadAverageValue();
         await LoadMaxValue();
-         await ExecuteSearch();
+        await ExecuteSearch();
         LocationStats = await SensorService.GetAverageValueByLocationAsync();
     }
 
-private async Task OnChartClick(SeriesClickEventArgs args)
-{
-    string clickedLocation = args.Category.ToString();
-    SelectedLocationFilter = SelectedLocationFilter == clickedLocation ? null : clickedLocation;
-    await ExecuteSearch(); // On relance la recherche SQL
-}
+    private async Task OnChartClick(SeriesClickEventArgs args)
+    {
+        string clickedLocation = args.Category.ToString();
+        SelectedLocationFilter = SelectedLocationFilter == clickedLocation ? null : clickedLocation;
+        await ExecuteSearch(); // On relance la recherche SQL
+    }
     private async Task LoadAll()
     {
         Sensors = await SensorService.GetSensorsAsync();
@@ -192,6 +207,27 @@ private async Task OnChartClick(SeriesClickEventArgs args)
 
     private async Task ExecuteSearch()
     {
-         FilteredSensors = await SensorService.SearchSensorsAsync(SelectedLocationFilter, SearchText);
+        FilteredSensors = await SensorService.SearchSensorsAsync(SelectedLocationFilter, SearchText, ShowCriticalOnly);
+
+        // Apply current sort if any
+        if (SortDescending)
+        {
+            FilteredSensors = FilteredSensors.OrderByDescending(s => s.Value).ToList();
+        }
+        else
+        {
+            FilteredSensors = FilteredSensors.OrderBy(s => s.Value).ToList();
+        }
+    }
+
+    private async Task HandleSortRequested()
+    {
+        // Toggle sort direction and apply
+        SortDescending = !SortDescending;
+        if (SortDescending)
+            FilteredSensors = FilteredSensors.OrderByDescending(s => s.Value).ToList();
+        else
+            FilteredSensors = FilteredSensors.OrderBy(s => s.Value).ToList();
+        await InvokeAsync(StateHasChanged);
     }
 }
